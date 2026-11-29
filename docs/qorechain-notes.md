@@ -222,3 +222,27 @@ The whole run (two native window messages, approve, deposit, two
 settlements, a signed withdrawal request and its payout) cost 0.305408 QOR.
 Several projects shared one account; only one EVM window exists per account,
 so runs were taken in turn.
+
+## Video capture run, 29 November 2026
+
+One more run of the escrow flow on the 0.2.1 packages, from the owner
+account, recorded step by step for the demo video. One window, scoped to the
+escrow and fUSD:
+
+| Step | Transaction |
+|---|---|
+| Open EVM window | `B4BB991F059CEE1EDDDF8DF0D9A39682E3103ECB5583CCB55281366EE895CE59` (native) |
+| Approve exactly 10,000 fUSD units | `0x7eb5585240f8e002c9937b42da22c88076b3a24fb83abc6edf809d46f7f4cf12` |
+| Deposit 10,000 units | `0xe83933aeb6073e0126e2c554fce24a79a9758ee6222f51d6fe8b88f333e915d6` |
+| `settle` of one paid, sealed call (0.002 fUSD; 253,580 gas used, estimated limit 310,269) | `0xdd2db29719107c0f2e86a01d55be505d3e5cd72bd76e974c7566fe4e25b77f1b` |
+| Request withdrawal of 8,000 units (ML-DSA-87 signed) | `0xef7cc2658c994ab77cb3e3de5311e3b0fa30d50bd5ad42633c4ad0638f80e45b` |
+| Withdraw, after the 120 s delay | `0xd6584601f57eee74eed26e2015b61c8e5daf489fea8707a1a637e4a2ed941c66` |
+| Close EVM window | `FFD0031B1D623A5A6A6F4E7C508D70446C7B89CA5D5F2CCE6C3CB0B757C895CC` (native) |
+
+Sending the same signed request a second time was refused with `402` and
+`invalid_pq402_replay`, with no transaction. The fUSD balance read 219.088933
+before and after; QOR went from 11.499011 to 11.229178. An earlier attempt
+the same day opened and closed a window
+(`612A559144B5756E46739A5ABF424125963D175E1D00813547F55B4938387C23`,
+`2748D9FFBB48E533DE1F0341EFAD969B3AE0982270A0323ECDDDF0C5D6E958E0`) and sent
+nothing else: its approve was cut off by a connection reset.
