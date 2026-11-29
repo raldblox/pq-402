@@ -61,7 +61,7 @@ All notable changes to this project are documented here. The format follows
 - The packages are named `@pq402/core`,
   `@pq402/scheme-qorechain`, `@pq402/server` and
   `@pq402/client`, and are published to npm
-  ([decision 009](docs/decisions/009-npm-scope.md)).
+  ([decision 009](https://github.com/raldblox/pq-402/blob/main/docs/decisions/009-npm-scope.md)).
 
 ### Added
 
