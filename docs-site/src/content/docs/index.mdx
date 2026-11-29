@@ -7,9 +7,11 @@ tableOfContents: false
 import { Code, LinkCard, CardGrid, Tabs, TabItem } from "@astrojs/starlight/components";
 import home from "../../../examples/home.ts?raw";
 
-PQ-402 lets you charge for an HTTP API per request, with no accounts or API keys. Your users or their agents pay with an
-ML-DSA-87 signature on the QoreChain testnet, and every answer is sealed with ML-KEM-1024 so only the payer can read it.
-It is for developers who sell an API and for developers whose code pays for one.
+PQ-402 is [x402](/concepts/x402/) made post-quantum. Like x402, it lets you charge for an HTTP API per request, with no
+accounts or API keys: the server answers `402`, the client pays, the server answers. PQ-402 keeps that flow and the x402
+v2 wire format, and replaces the two parts a quantum computer breaks. The payment is an ML-DSA-87 signature checked on
+the QoreChain testnet instead of an ECDSA one, and the request and the answer are sealed with ML-KEM-1024, so only the
+payer can read the answer. It is for developers who sell an API and for developers whose code pays for one.
 
 <Tabs syncKey="pkg">
   <TabItem label="pnpm">
@@ -35,6 +37,6 @@ Pay for a call from a script. The server's `402 Payment Required` is answered fo
 
 <CardGrid>
   <LinkCard title="Quickstart" description="A paid, sealed call on your machine in under five minutes. No chain, no funds." href="/start/quickstart/" />
-  <LinkCard title="Concepts" description="How a payment and a sealed answer travel, and what each key can do." href="/concepts/how-it-works/" />
+  <LinkCard title="x402 and PQ-402" description="What x402 does, its two weak points, and what PQ-402 replaces." href="/concepts/x402/" />
   <LinkCard title="API reference" description="Every export of the four @pq402 packages, generated from the source." href="/api/client/readme/" />
 </CardGrid>

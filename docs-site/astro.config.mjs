@@ -70,7 +70,12 @@ export default defineConfig({
         },
         {
           label: "Concepts",
-          items: ["concepts/how-it-works", "concepts/wire-format", "concepts/security-model"],
+          items: [
+            "concepts/x402",
+            "concepts/how-it-works",
+            "concepts/wire-format",
+            "concepts/security-model",
+          ],
         },
         {
           label: "Reference",
