@@ -20,8 +20,10 @@ answer comes back encrypted to the client's registered key, so only the payer
 can read it. Each answer carries a receipt signed by the server's ML-DSA-87
 key. The wire format stays x402 v2.
 
-**Live demo:** [pq-402.vercel.app](https://pq-402.vercel.app), a recorded run
-on the testnet, step by step, with its transaction hashes.
+**Documentation:** [pq-402.vercel.app](https://pq-402.vercel.app): a local
+quickstart in under five minutes with no funds, a testnet quickstart, guides,
+the API reference, and the [recorded testnet run](https://pq-402.vercel.app/proof/recorded-run/)
+step by step with its transaction hashes.
 
 ## What it does
 
@@ -103,7 +105,7 @@ and content type. Tests:
 (a wrong key, path, method, type or chain cannot open; a flipped byte is
 rejected) and a known-answer envelope in
 [packages/core/test/vectors/v1.json](packages/core/test/vectors/v1.json).
-On the testnet, calls 1 and 2 of the [recorded run](https://pq-402.vercel.app)
+On the testnet, calls 1 and 2 of the [recorded run](https://pq-402.vercel.app/proof/recorded-run/)
 sent 1,807-byte envelopes and got 1,799-byte envelopes back; they settled in
 `0x3e5ee052…b14f5ca` and `0x88d60cb2…da18816`.
 
@@ -237,7 +239,7 @@ source verification: the build settings are in
 | Asset | fUSD `0x97143B771D34ddb9130b807b135Ae675A5a963CA` |
 | Account | `0x825c2e0282c4681fad2f99F514d3D3003cd27432` / `qor1sfwzuq5zc35pltf0n863f57nqq7dyapj6gqlyg`: deployer, gateway, relayer and payer at once, so every payment returned to it |
 
-**22 November 2026, `pnpm demo`** (the run on the [demo page](https://pq-402.vercel.app); transcript in [site/run.json](site/run.json)):
+**22 November 2026, `pnpm demo`** (the run on the [recorded-run page](https://pq-402.vercel.app/proof/recorded-run/); transcript in [site/run.json](site/run.json)):
 
 | Step | Transaction | Gas |
 |---|---|---|
@@ -283,7 +285,7 @@ projects use it:
 
 ## Documents
 
-[Specification](docs/spec.md) · [Threat model](docs/threat-model.md) ·
+[Documentation site](https://pq-402.vercel.app) · [Specification](docs/spec.md) · [Threat model](docs/threat-model.md) ·
 [Decisions](docs/decisions/) · [QoreChain notes](docs/qorechain-notes.md) ·
 [x402 notes](docs/x402-notes.md) · [Quickstart](docs/quickstart.md) ·
 [Changelog](CHANGELOG.md) · [How AI was used](AI_USAGE.md)
