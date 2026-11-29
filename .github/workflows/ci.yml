@@ -29,6 +29,32 @@ jobs:
       - name: Test
         run: pnpm test
 
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Build packages
+        run: pnpm build
+      - name: Type check the samples
+        run: pnpm --filter @pq402/docs-site typecheck
+      # The local quickstart and the two other local samples, exactly as the docs show them.
+      - name: Run the local samples
+        working-directory: docs-site
+        run: |
+          npx tsx examples/quickstart.ts
+          npx tsx examples/seal.ts
+          npx tsx examples/errors.ts
+      # Generates the API reference and fails on a broken internal link.
+      - name: Build the docs site
+        run: pnpm --filter @pq402/docs-site build
+
   contracts:
     runs-on: ubuntu-latest
     defaults:
