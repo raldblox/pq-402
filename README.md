@@ -5,20 +5,24 @@
 **Pay for an API call with a post-quantum signature; get an answer only you
 can read.**
 
-**The problem.** An API provider who wants to charge per request needs
-accounts, API keys and billing, and an agent cannot sign up for any of them.
-Pay-per-request protocols such as [x402](https://github.com/x402-foundation/x402)
-remove the accounts, but the payment is still authorised with an ECDSA
-signature that a quantum computer could forge, and the request and the answer
-can be read by anyone on the path beyond TLS, or recorded today and read later.
+**PQ-402 is [x402](https://github.com/x402-foundation/x402) made
+post-quantum.** x402 is an open standard for paying per HTTP request: the
+server answers `402 Payment Required` with a price, the client pays, the
+server answers. No account, no API key. It has two weak points. On EVM chains
+the payment is authorised by default with an EIP-3009 signature, which is
+ECDSA, so a quantum computer could forge it. And the protocol does not encrypt
+the answer: it is only as private as TLS, so it can be recorded now and read
+later.
 
-**What PQ-402 does.** A server answers `402 Payment Required` with a price.
-The client pays with a signature from its **ML-DSA-87** key, which the
-contract that moves the money checks on the QoreChain testnet. The request
-travels encrypted with **ML-KEM-1024** to the server's registered key, and the
-answer comes back encrypted to the client's registered key, so only the payer
-can read it. Each answer carries a receipt signed by the server's ML-DSA-87
-key. The wire format stays x402 v2.
+**What PQ-402 changes.** It keeps the x402 flow and the v2 wire format, and
+replaces both weak points. The client pays with an **ML-DSA-87** signature,
+checked on the QoreChain testnet by the contract that moves the money. The
+request travels sealed with **ML-KEM-1024** to the server's registered key,
+and the answer comes back sealed to the client's registered key, so only the
+payer can read it. Each answer carries a receipt signed by the server's
+ML-DSA-87 key, and each payment is bound to one request. The comparison, checked
+against the x402 specification, is on
+[x402 and PQ-402](https://pq-402.vercel.app/concepts/x402/).
 
 **Documentation:** [pq-402.vercel.app](https://pq-402.vercel.app): a local
 quickstart in under five minutes with no funds, a testnet quickstart, guides,
