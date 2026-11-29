@@ -4,7 +4,15 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
   {
     // site/ is a static page and its generated data, served as is.
-    ignores: ["**/dist/**", "contracts/**", "**/node_modules/**", "**/coverage/**", "site/**"],
+    ignores: [
+      "**/dist/**",
+      "contracts/**",
+      "**/node_modules/**",
+      "**/coverage/**",
+      "site/**",
+      "docs-site/.astro/**",
+      "docs-site/src/content/docs/api/**",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

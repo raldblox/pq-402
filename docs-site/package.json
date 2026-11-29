@@ -1,0 +1,41 @@
+{
+  "name": "@pq402/docs-site",
+  "version": "0.2.1",
+  "private": true,
+  "description": "The PQ-402 documentation site (Astro Starlight).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "tsc -p examples --noEmit",
+    "quickstart": "tsx examples/quickstart.ts"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.1",
+    "astro": "7.4.13",
+    "sharp": "0.35.5",
+    "starlight-links-validator": "0.27.0",
+    "starlight-typedoc": "0.23.3",
+    "typedoc": "0.28.20",
+    "typedoc-plugin-markdown": "4.14.1"
+  },
+  "devDependencies": {
+    "@cosmjs/stargate": "^0.39.0",
+    "@hono/node-server": "2.1.11",
+    "@pq402/client": "workspace:*",
+    "@pq402/core": "workspace:*",
+    "@pq402/scheme-qorechain": "workspace:*",
+    "@pq402/server": "workspace:*",
+    "@qorechain/evm": "0.14.0",
+    "@qorechain/qoreseal": "0.1.0",
+    "@qorechain/sdk": "0.14.0",
+    "@types/express": "5.0.6",
+    "@x402/core": "2.31.0",
+    "express": "5.3.0",
+    "hono": "4.13.19",
+    "tsx": "^4.23.15",
+    "viem": "^2.40.0"
+  }
+}

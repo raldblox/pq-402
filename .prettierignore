@@ -9,3 +9,7 @@ packages/core/test/vectors/*.json
 **/*.md
 site/run.json
 site/run.js
+docs-site/.astro
+docs-site/src/content/docs/api
+docs-site/**/*.mdx
+docs-site/**/*.astro
