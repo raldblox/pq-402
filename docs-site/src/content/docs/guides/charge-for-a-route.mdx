@@ -1,0 +1,75 @@
+---
+title: Charge for a route
+description: Put a price on an HTTP route with PaymentGate, in plain node:http, Express or Hono.
+---
+
+import { Code, Tabs, TabItem, Aside } from "@astrojs/starlight/components";
+import gate from "../../../../examples/gate.ts?raw";
+import node from "../../../../examples/server-node.ts?raw";
+import express from "../../../../examples/server-express.ts?raw";
+import hono from "../../../../examples/server-hono.ts?raw";
+
+You describe your paid routes once, in a `PaymentGate`. The gate answers `402` with the price, checks the payment, opens
+the sealed request, runs your handler, seals the answer, settles the payment on chain and signs a receipt. Your handler
+only sees the opened request and the payer's address.
+
+## 1. Configure the gate
+
+<Code code={gate} lang="ts" title="gate.ts" />
+
+What each part does:
+
+- **`routes`** is keyed by `"METHOD /path"`, without the query. `price` is `"0.002 fUSD"`, `"$0.01"` (resolved to fUSD)
+  or `{ asset, amount }` in atomic units. `requestSealing: "required"` refuses a plaintext body.
+- **`escrow`** offers the `pq-erc20` scheme: payment from a deposit in `PQ402Escrow`. **`vault`** offers `pq-perennial`:
+  payment from an [agent budget](/guides/agent-budget/). Offer one or both; the client picks.
+- **`facilitator`** verifies and settles. Register a facilitator for every scheme you offer.
+- **`EvmSettler`** submits settlements from the gateway's account, which needs an open EVM window scoped to the escrow
+  (and the vault). It estimates the gas of each call, adds 20%, and refuses to send anything above `maxGas`.
+- **`gateway`** turns on sealing and receipts: its ML-KEM-1024 key opens requests and its ML-DSA-87 key signs receipts.
+  Both must be registered on chain for the gateway's address.
+
+All options are listed in [configuration](/reference/configuration/).
+
+## 2. Serve it
+
+<Tabs>
+  <TabItem label="node:http">
+    <Code code={node} lang="ts" title="server-node.ts" />
+  </TabItem>
+  <TabItem label="Express">
+    <Code code={express} lang="ts" title="server-express.ts" />
+  </TabItem>
+  <TabItem label="Hono">
+    <Code code={hono} lang="ts" title="server-hono.ts" />
+  </TabItem>
+</Tabs>
+
+<Aside type="caution">
+  Put the gate before any body parser. The payment commits to the exact bytes of the request body, and the gate needs
+  them as they arrived.
+</Aside>
+
+## 3. Check it
+
+Without paying, the route answers `402`:
+
+```sh
+curl -i -X POST http://localhost:4021/v1/answer
+```
+
+```txt
+HTTP/1.1 402 Payment Required
+PAYMENT-REQUIRED: <base64 JSON: the price, the payee and the schemes offered>
+Content-Type: application/json
+```
+
+Then [pay it from a script](/guides/pay-from-a-script/).
+
+## Good to know
+
+- A handler result with status 400 or above is returned as is and **not charged**: the payment is not settled.
+- The payment signature header is about 9.4 KB. Node accepts it by default; a proxy with an 8 KB header limit (nginx's
+  default) drops it. Allow at least 16 KB.
+- Accepted payments are remembered in memory until they expire, to refuse replays. A restart forgets them; the chain
+  still refuses a second settlement.

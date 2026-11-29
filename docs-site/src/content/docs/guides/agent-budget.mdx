@@ -1,0 +1,40 @@
+---
+title: Pay from an agent budget
+description: The optional pq-perennial scheme. An agent pays for API calls from a vault position its owner set aside for it, within a per-period budget.
+---
+
+import { Code, Aside } from "@astrojs/starlight/components";
+import budget from "../../../../examples/agent-budget.ts?raw";
+
+The escrow suits a person or a script paying for itself. An agent that spends someone else's money needs limits. With
+`pq-perennial`, the money sits in a position of a [Perennial](https://github.com/raldblox/perennial) vault. The owner
+opens the position, names the agent as its beneficiary, and in budget mode caps how much it may spend per period. The
+agent never holds the funds: it signs a `spend` for each call with its ML-DSA-87 key, and the vault's own `spend` checks
+the signature, the nonce and the budget.
+
+## On the server
+
+Pass the vault to the gate and register the Perennial facilitator, as [`gate.ts`](/guides/charge-for-a-route/) does
+when `PERENNIAL_VAULT` is set. The `402` then offers both schemes at the same price. The relayer's window must be scoped
+to the vault as well as the escrow.
+
+## On the client
+
+<Code code={budget} lang="ts" title="agent-budget.ts" />
+
+The client prefers `pq-perennial` when the server offers it and you passed `perennial`. Before signing, it reads the
+position and refuses with `invalid_pq402_budget_exceeded` or `insufficient_funds` if the spend cannot go through, so no
+signed payment is wasted.
+
+## Budget mode in numbers
+
+A spend comes from the position's buffer of yield first, then from principal, and the total per period is capped by
+the budget. On a vault whose yield source pays nothing the buffer stays empty, so every spend draws on principal. That
+case was run on the testnet: a 0.002 fUSD spend from a position with 0.02 fUSD principal and an empty buffer left
+principal at 0.018 fUSD, and the relayer's estimated gas limit was 434,547
+([`0x93ba69d0…781d41`](https://explore.qore.network/tx/0x93ba69d01248ca5f400fad0474fa950969f6d0c1d3aa9927011f267d1a781d41)).
+
+<Aside>
+  One spend per position can be in flight at a time: each spend uses the position's next nonce, and any other signed
+  action on the position invalidates a pending one.
+</Aside>

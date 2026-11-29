@@ -1,0 +1,40 @@
+---
+title: PQ-402
+description: Charge for an HTTP API per request. The client pays with a post-quantum signature, and the answer comes back sealed so only the payer can read it.
+tableOfContents: false
+---
+
+import { Code, LinkCard, CardGrid, Tabs, TabItem } from "@astrojs/starlight/components";
+import home from "../../../examples/home.ts?raw";
+
+PQ-402 lets you charge for an HTTP API per request, with no accounts or API keys. Your users or their agents pay with an
+ML-DSA-87 signature on the QoreChain testnet, and every answer is sealed with ML-KEM-1024 so only the payer can read it.
+It is for developers who sell an API and for developers whose code pays for one.
+
+<Tabs syncKey="pkg">
+  <TabItem label="pnpm">
+    ```sh
+    pnpm add @pq402/client @pq402/scheme-qorechain
+    ```
+  </TabItem>
+  <TabItem label="npm">
+    ```sh
+    npm install @pq402/client @pq402/scheme-qorechain
+    ```
+  </TabItem>
+  <TabItem label="yarn">
+    ```sh
+    yarn add @pq402/client @pq402/scheme-qorechain
+    ```
+  </TabItem>
+</Tabs>
+
+Pay for a call from a script. The server's `402 Payment Required` is answered for you:
+
+<Code code={home} lang="ts" title="pay.ts" />
+
+<CardGrid>
+  <LinkCard title="Quickstart" description="A paid, sealed call on your machine in under five minutes. No chain, no funds." href="/start/quickstart/" />
+  <LinkCard title="Concepts" description="How a payment and a sealed answer travel, and what each key can do." href="/concepts/how-it-works/" />
+  <LinkCard title="API reference" description="Every export of the four @pq402 packages, generated from the source." href="/api/client/readme/" />
+</CardGrid>

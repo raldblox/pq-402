@@ -1,0 +1,23 @@
+---
+title: Security
+description: The threat model in short, and how to report a vulnerability.
+---
+
+## In short
+
+PQ-402 protects the payment and the bodies against a quantum attacker: payments are ML-DSA-87 signatures checked on
+chain, bodies are sealed with ML-KEM-1024 to keys read from the chain, and every answer carries a receipt signed with
+the server's ML-DSA-87 key. It does not hide metadata (paths, sizes, amounts), does not settle disputes, and runs on
+testnet features only. The [security model](/concepts/security-model/) says what each key can and cannot do; the full
+[threat model](https://github.com/raldblox/pq-402/blob/main/docs/threat-model.md) lists every attack considered and the
+test that covers it.
+
+QoreSeal, `@qorechain/pqc` and `@x402/core` are trusted dependencies. QoreSeal's own README says its construction is
+pending external review. PQ-402 itself has had no external audit.
+
+## Reporting a vulnerability
+
+Report it privately through GitHub:
+[github.com/raldblox/pq-402/security/advisories/new](https://github.com/raldblox/pq-402/security/advisories/new).
+Please do not open a public issue for a vulnerability. Include what you found, how to reproduce it, and what it lets an
+attacker do.

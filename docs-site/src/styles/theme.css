@@ -1,0 +1,85 @@
+/* PQ-402: a deep teal accent on warm greys. */
+:root {
+  --sl-color-accent-low: #0d2a23;
+  --sl-color-accent: #2f9c80;
+  --sl-color-accent-high: #b6ead9;
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #eceeec;
+  --sl-color-gray-2: #c5c9c6;
+  --sl-color-gray-3: #9aa0a6;
+  --sl-color-gray-4: #5d6168;
+  --sl-color-gray-5: #2a2e31;
+  --sl-color-gray-6: #181b1d;
+  --sl-color-black: #111314;
+  --sl-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sl-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+:root[data-theme="light"] {
+  --sl-color-accent-low: #d3efe6;
+  --sl-color-accent: #1a6b57;
+  --sl-color-accent-high: #0f3e33;
+  --sl-color-white: #17181a;
+  --sl-color-gray-1: #24272a;
+  --sl-color-gray-2: #3a3e42;
+  --sl-color-gray-3: #555a60;
+  --sl-color-gray-4: #8a8f95;
+  --sl-color-gray-5: #d7d9d4;
+  --sl-color-gray-6: #eeeee9;
+  --sl-color-gray-7: #f7f7f4;
+  --sl-color-black: #fbfbf9;
+}
+
+/* The recorded-run timeline. */
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+  border-inline-start: 2px solid var(--sl-color-gray-5);
+}
+.timeline > li {
+  position: relative;
+  margin: 0 0 1.25rem;
+  padding-inline-start: 1.25rem;
+}
+.timeline > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -7px;
+  top: 0.45rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sl-color-accent);
+}
+.timeline .when {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-3);
+}
+.timeline .hash {
+  font-family: var(--sl-font-mono);
+  font-size: var(--sl-text-sm);
+  overflow-wrap: anywhere;
+}
+.sl-markdown-content .timeline dd {
+  margin: 0 0 0.5rem;
+}
+.sl-markdown-content .timeline dd > div {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.sl-markdown-content .timeline dt {
+  margin-top: 0.5rem;
+}
+.diagram {
+  overflow-x: auto;
+}
+.diagram svg {
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+  color: var(--sl-color-white);
+}
+.sl-markdown-content table {
+  display: block;
+  overflow-x: auto;
+}

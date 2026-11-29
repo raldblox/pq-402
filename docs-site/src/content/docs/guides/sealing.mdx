@@ -1,0 +1,38 @@
+---
+title: Seal and open
+description: How request and response bodies are sealed with ML-KEM-1024, and how to do it by hand with @pq402/core.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import seal from "../../../../examples/seal.ts?raw";
+
+You rarely seal by hand: `PaymentGate` and `createPq402Fetch` do it for every paid call. This page shows the four
+functions they use, so you can check what travels and build your own transport.
+
+Sealing uses [QoreSeal](https://www.npmjs.com/package/@qorechain/qoreseal) envelopes in ML-KEM-1024 mode. Each envelope
+is bound to what it carries:
+
+- a **request** is bound to the method, the path and the content type, so it cannot be replayed to another route;
+- a **response** is bound to the hash of the request it answers and its content type, so it cannot be moved to another
+  request.
+
+<Code code={seal} lang="ts" title="seal.ts" />
+
+```sh
+npx tsx seal.ts
+```
+
+```txt
+request: 29 bytes of JSON, 1717 bytes on the wire
+server reads: {"question":"What is 6 x 7?"}
+opening it as a request for another path fails
+client reads: 42
+```
+
+An envelope is about 1.7 KB larger than its plaintext: most of it is the ML-KEM-1024 ciphertext.
+
+## On the wire
+
+A sealed body travels with `Content-Type: application/vnd.pq402.sealed`, and its original type in the
+`PQ402-Content-Type` header. Paths, sizes and timing stay visible: only bodies are sealed. See the
+[wire format](/concepts/wire-format/).

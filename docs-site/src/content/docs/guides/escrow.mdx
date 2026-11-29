@@ -1,0 +1,57 @@
+---
+title: Pay from an escrow
+description: The pq-erc20 flow. Deposit fUSD in PQ402Escrow once, pay many calls from it, and withdraw the rest with an ML-DSA-87 signed request.
+---
+
+import { Code, Steps } from "@astrojs/starlight/components";
+import windowTs from "../../../../examples/window.ts?raw";
+import escrow from "../../../../examples/escrow.ts?raw";
+
+`pq-erc20` is the default way to pay. The payer keeps a balance in `PQ402Escrow`. Each call is one ML-DSA-87 signed
+payment, and the server's relayer submits it to `PQ402Escrow.settle`. The escrow checks the signature with the
+`pqcVerify` precompile against the key `pqcKeyStatus` reports for the payer, then moves the amount to the payee.
+
+The deployed escrow on the testnet is `0xb7384fe171670fba5af74fc8f5aa99ef084025cd`, for fUSD, with a 120-second
+withdrawal delay. Any payer and any server can use it.
+
+## Open a window
+
+A deposit and a withdrawal are EVM transactions from the payer, so the payer opens a window first. This one is scoped
+to the escrow and fUSD, for at most ten transactions:
+
+<Code code={windowTs} lang="ts" title="window.ts" />
+
+## Deposit, pay, withdraw
+
+<Code code={escrow} lang="ts" title="escrow.ts" />
+
+<Steps>
+
+1. Deposit. The approval is exactly the deposit:
+
+   ```sh
+   npx tsx escrow.ts deposit 0.01
+   ```
+
+2. Pay as many calls as the balance covers, with [`pay.ts`](/guides/pay-from-a-script/). Each call takes its price
+   from the balance when the server settles it.
+
+3. Withdraw the rest. The request is signed with ML-DSA-87, then the escrow waits its delay before it pays out, and it
+   pays only the payer:
+
+   ```sh
+   npx tsx escrow.ts withdraw
+   ```
+
+4. Close the window: `npx tsx window.ts close`.
+
+</Steps>
+
+## Why the delay
+
+The payer's classical key can send EVM transactions inside an open window. If that key were stolen, a plain
+`withdraw()` would let the thief empty the deposit. Here a withdrawal needs the ML-DSA-87 signature, the delay leaves
+time for payments already accepted to settle, and the money can only go back to the payer.
+
+The escrow's source and tests are in
+[`contracts/`](https://github.com/raldblox/pq-402/tree/main/contracts/src/PQ402Escrow.sol).

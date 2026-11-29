@@ -1,0 +1,105 @@
+---
+title: Quickstart, testnet
+description: One paid, sealed call settled on the QoreChain testnet, end to end, and how to check the transaction.
+---
+
+import { Aside, Code, Steps } from "@astrojs/starlight/components";
+import server from "../../../../examples/server-node.ts?raw";
+import pay from "../../../../examples/pay.ts?raw";
+
+The same flow as the [local quickstart](/start/quickstart/), on the real chain. A server account (the gateway) charges
+0.002 fUSD for `POST /v1/answer` and pays the gas of every settlement. A client account (the payer) deposits a little
+fUSD into the escrow and pays from it. Read the [prerequisites](/start/prerequisites/) first: each step below is one of
+them.
+
+You use the deployed `PQ402Escrow` at `0xb7384fe171670fba5af74fc8f5aa99ef084025cd`. It holds each payer's deposit
+separately and pays whoever the payer signs for, so you do not need your own.
+
+<Steps>
+
+1. Copy the sample files from the repository's
+   [`docs-site/examples`](https://github.com/raldblox/pq-402/tree/main/docs-site/examples) into your project:
+   `account.ts`, `register-keys.ts`, `window.ts`, `escrow.ts`, `gate.ts`, `server-node.ts` and `pay.ts`. Install the
+   [server, client and key packages](/start/install/).
+
+2. Make two phrases, one for each account, and keep them out of version control:
+
+   ```sh
+   node --input-type=module -e "import { generateMnemonic } from '@qorechain/sdk'; console.log(generateMnemonic())"
+   ```
+
+   ```sh
+   export GATEWAY_MNEMONIC="..."   # the server
+   export PAYER_MNEMONIC="..."     # the client
+   export ESCROW_ADDRESS=0xb7384fe171670fba5af74fc8f5aa99ef084025cd
+   ```
+
+3. Claim QOR and fUSD for both `qor1…` addresses at the [faucet](https://dashboard.qorechain.io/faucet), and convert
+   the payer's fUSD to an ERC-20 balance (see [prerequisites](/start/prerequisites/#for-the-qorechain-testnet), item 3).
+
+4. Register both accounts' keys:
+
+   ```sh
+   QORE_MNEMONIC="$GATEWAY_MNEMONIC" npx tsx register-keys.ts
+   QORE_MNEMONIC="$PAYER_MNEMONIC" npx tsx register-keys.ts
+   ```
+
+5. Open an EVM window for each account. The gateway's lets it submit settlements; the payer's lets it deposit:
+
+   ```sh
+   QORE_MNEMONIC="$GATEWAY_MNEMONIC" npx tsx window.ts open
+   QORE_MNEMONIC="$PAYER_MNEMONIC" npx tsx window.ts open
+   ```
+
+6. Deposit 0.01 fUSD into the escrow: five calls' worth.
+
+   ```sh
+   npx tsx escrow.ts deposit 0.01
+   ```
+
+7. Start the server in one terminal:
+
+   <Code code={server} lang="ts" title="server-node.ts" />
+
+   ```sh
+   npx tsx server-node.ts
+   ```
+
+8. Pay in another:
+
+   <Code code={pay} lang="ts" title="pay.ts" />
+
+   ```sh
+   npx tsx pay.ts http://localhost:4021/v1/answer
+   ```
+
+   The answer is printed with the settlement transaction and its explorer link.
+
+9. Take the rest of the deposit back and close both windows:
+
+   ```sh
+   npx tsx escrow.ts withdraw
+   QORE_MNEMONIC="$PAYER_MNEMONIC" npx tsx window.ts close
+   QORE_MNEMONIC="$GATEWAY_MNEMONIC" npx tsx window.ts close
+   ```
+
+</Steps>
+
+## Check the transaction
+
+Open the settlement hash on [explore.qore.network](https://explore.qore.network) with the network set to Testnet. It is
+a call to `PQ402Escrow.settle` from the gateway's address, and its logs show the fUSD moving from the escrow to the
+gateway. You can also read the receipt over JSON-RPC:
+
+```sh
+curl -s https://evm-testnet.qore.host -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionReceipt","params":["0x<hash>"]}'
+```
+
+A recorded run of this flow, with every hash, is on the [recorded run](/proof/recorded-run/) page. Its escrow
+settlement used 253,160 gas.
+
+<Aside>
+  If a step fails, the error names the code and what to do: see [errors](/reference/errors/). The most common first
+  failure is a payer whose ML-KEM-1024 key is not registered yet (`invalid_pq402_sealing`).
+</Aside>

@@ -1,0 +1,48 @@
+---
+title: Pay from a script
+description: Call a PQ-402 API from Node with createPq402Fetch, which answers the 402 for you.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import pay from "../../../../examples/pay.ts?raw";
+
+`createPq402Fetch` returns a `fetch`. Use it like `fetch`. When a server answers `402`, it:
+
+1. reads the price and refuses it if it is above your `maxAmount`;
+2. reads the server's ML-KEM-1024 key from the chain and seals your request body to it;
+3. signs a payment with your ML-DSA-87 key that commits to the exact request bytes;
+4. sends the request again with the payment;
+5. checks the server's signed receipt against the server's registered ML-DSA-87 key;
+6. opens the sealed answer with your ML-KEM-1024 key.
+
+Requests that are not paid pass through unchanged.
+
+<Code code={pay} lang="ts" title="pay.ts" />
+
+```sh
+PAYER_MNEMONIC="..." npx tsx pay.ts http://localhost:4021/v1/answer
+```
+
+The payer needs fUSD deposited in the escrow the server names, and both registered keys. It needs no QOR for paying:
+the server pays the gas.
+
+## What you get back
+
+The response is a normal `Response` with the opened body, plus `payment`:
+
+| Field | What it is |
+| --- | --- |
+| `payment.requirements` | the price you paid: `scheme`, `amount` (atomic units), `payTo`, `asset` |
+| `payment.settlement.transaction` | the settlement transaction hash on the testnet |
+| `payment.receipt` | the server's signed receipt, already checked |
+| `payment.requestSealed` | whether your body travelled sealed |
+
+## Limits you set
+
+- **`maxAmount`**: the most you pay for one call, in atomic units (fUSD has 6 decimals, so `10_000n` is 0.01 fUSD).
+  A higher price throws before anything is signed.
+- **`sealRequests: false`**: send bodies in plain text when the server allows it. Off by default.
+- **`perennial: { positionId }`**: pay from an [agent budget](/guides/agent-budget/) instead of the escrow.
+
+When a payment fails, `createPq402Fetch` throws a `Pq402Error` with a stable `reason` code. See
+[errors and retries](/guides/errors-and-retries/).

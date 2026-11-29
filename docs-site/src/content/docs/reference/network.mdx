@@ -1,0 +1,37 @@
+---
+title: Network and addresses
+description: QoreChain testnet endpoints and the contracts PQ-402 uses, with what each is for.
+---
+
+## QoreChain testnet
+
+| | Value |
+| --- | --- |
+| Chain id | `qorechain-diana` |
+| EVM chain id | `9800` (CAIP-2 `eip155:9800`) |
+| EVM JSON-RPC | `https://evm-testnet.qore.host` |
+| REST | `https://api-testnet.qore.host` |
+| CometBFT RPC | `https://rpc-testnet.qore.host` |
+| Explorer | [explore.qore.network](https://explore.qore.network), set to Testnet |
+| Faucet | [dashboard.qorechain.io/faucet](https://dashboard.qorechain.io/faucet) |
+
+In code, `qorechainTestnet` from `@pq402/scheme-qorechain` holds these.
+
+## Contracts and precompiles
+
+| What | Address | Role |
+| --- | --- | --- |
+| `PQ402Escrow` | `0xb7384fe171670fba5af74fc8f5aa99ef084025cd` | holds payers' fUSD deposits and settles `pq-erc20` payments; withdrawal delay 120 s |
+| fUSD | `0x97143B771D34ddb9130b807b135Ae675A5a963CA` | the testnet dollar, ERC-20, 6 decimals; the asset of every price |
+| `pqcVerify` | `0x0000000000000000000000000000000000000a01` | precompile: verifies an ML-DSA-87 signature |
+| `pqcKeyStatus` | `0x0000000000000000000000000000000000000a02` | precompile: an account's registered PQC key and whether possession was proven |
+| Agent-budget vault (accelerated test rate) | `0x496AAa4D585B97c8a26095D97Af4bBfAd473798c` | Perennial vault used by the recorded run's `pq-perennial` call |
+| Agent-budget vault (no yield) | `0x76DAC5461fF361f911e5F39810c9455a6180C180` | Perennial vault whose spends always draw on principal |
+
+The KEM key registry has no precompile. Read it over REST at `/qorechain/pqc/v1/kem/{address}`.
+
+## Recorded accounts
+
+| Account | Role in the recorded runs |
+| --- | --- |
+| `0x825c2e0282c4681fad2f99F514d3D3003cd27432` (`qor1sfwzuq5zc35pltf0n863f57nqq7dyapj6gqlyg`) | deployer of the escrow, gateway (payee, relayer, receipt signer) and payer |

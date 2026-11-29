@@ -1,0 +1,46 @@
+---
+title: Register keys
+description: Register an account's ML-DSA-87 signing key and ML-KEM-1024 sealing key on the QoreChain testnet.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import account from "../../../../examples/account.ts?raw";
+import register from "../../../../examples/register-keys.ts?raw";
+
+Every account in PQ-402 has two post-quantum keys on chain. Both come from the account's phrase, and both are read by
+the account's address, so the chain binds them to one identity.
+
+| Key | Used for | Where others read it |
+| --- | --- | --- |
+| ML-DSA-87 | signing payments, receipts and escrow withdrawals | the `pqcKeyStatus` precompile (`0x…0a02`) |
+| ML-KEM-1024 | receiving sealed requests or answers | the KEM key registry, REST `/qorechain/pqc/v1/kem/{address}` |
+
+## The account helper
+
+The guides share this helper. It derives the keys and sends native transactions:
+
+<Code code={account} lang="ts" title="account.ts" />
+
+## Register both keys
+
+<Code code={register} lang="ts" title="register-keys.ts" />
+
+```sh
+QORE_MNEMONIC="..." npx tsx register-keys.ts
+```
+
+```txt
+ML-DSA-87 key registered: <transaction hash>
+ML-KEM-1024 key registered: <transaction hash>
+registry matches: true
+```
+
+The account needs some QOR first, from the [faucet](https://dashboard.qorechain.io/faucet).
+
+## Why the order matters
+
+The ML-DSA-87 registration carries a proof of possession, and the chain marks the key `possessionProven`. PQ-402
+accepts only keys with that flag. The ML-KEM-1024 registration then goes in a hybrid-signed transaction, so the chain
+checks the account's registered ML-DSA-87 key before it accepts the KEM key. The account in the recorded runs did this in
+`D4E53C1B0164FC76656D07CB76611134E7EE0C8300CC6110961EAAB096DAD5EC`, whose transaction carries a 4,627-byte ML-DSA-87
+signature.

@@ -1,0 +1,27 @@
+---
+title: Recorded testnet run
+description: A real run of PQ-402 on the QoreChain testnet, step by step, with every transaction hash.
+---
+
+import RunTimeline from "../../../components/RunTimeline.astro";
+
+This run was made with `pnpm demo` from the repository
+([`examples/demo.ts`](https://github.com/raldblox/pq-402/blob/main/examples/demo.ts)). One account played both the server
+and the client, so every payment went back to it. The server charged 0.002 fUSD per call to `POST /v1/chat/completions`,
+answered by a stand-in that returns a fixed sentence: what is real here is the payment, the settlement and the sealing.
+
+The client paid twice: once from the escrow (`pq-erc20`), once from an agent budget (`pq-perennial`). For each call, the
+transcript keeps the `402`, the signed payment, the sealed request as it crossed the wire, the settlement, the sealed
+answer with its receipt, and the opened answer. Note `plaintext visible on the wire: false` for both requests.
+
+EVM hashes open on the explorer. Native transactions (the EVM window) open on the REST API, because the explorer does not
+page them by hash.
+
+<RunTimeline />
+
+## Since then
+
+A spend from an agent budget whose buffer was empty, so it drew on principal, ran through the 0.2.1 relayer on
+23 November 2026: [`0x93ba69d0…781d41`](https://explore.qore.network/tx/0x93ba69d01248ca5f400fad0474fa950969f6d0c1d3aa9927011f267d1a781d41),
+337,253 gas used under an estimated limit of 434,547. The full record is in
+[`docs/qorechain-notes.md`](https://github.com/raldblox/pq-402/blob/main/docs/qorechain-notes.md#gas-for-a-perennial-spend-varies).

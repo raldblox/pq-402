@@ -1,0 +1,87 @@
+---
+title: Install
+description: The four @pq402 packages, which ones you need, and how to install them.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+PQ-402 is four packages on npm. All four are ES modules, need Node.js 22 or later, and move together: install the same
+version of each.
+
+| Package | You need it to |
+| --- | --- |
+| [`@pq402/server`](/api/server/readme/) | charge for routes: `PaymentGate` and the `node:http` adapter |
+| [`@pq402/client`](/api/client/readme/) | pay: `createPq402Fetch`, a `fetch` that answers `402`s |
+| [`@pq402/scheme-qorechain`](/api/scheme-qorechain/readme/) | talk to QoreChain: chain reader, settler, facilitators, the in-memory chain |
+| [`@pq402/core`](/api/core/readme/) | the signed bytes, ML-DSA-87, sealing, receipts and error codes |
+
+## A server
+
+The server also imports `x402Facilitator` from `@x402/core`, the x402 package PQ-402 is built on.
+
+<Tabs syncKey="pkg">
+  <TabItem label="pnpm">
+    ```sh
+    pnpm add @pq402/server @pq402/scheme-qorechain @pq402/core @x402/core@2.31.0 viem
+    ```
+  </TabItem>
+  <TabItem label="npm">
+    ```sh
+    npm install @pq402/server @pq402/scheme-qorechain @pq402/core @x402/core@2.31.0 viem
+    ```
+  </TabItem>
+  <TabItem label="yarn">
+    ```sh
+    yarn add @pq402/server @pq402/scheme-qorechain @pq402/core @x402/core@2.31.0 viem
+    ```
+  </TabItem>
+</Tabs>
+
+## A client
+
+<Tabs syncKey="pkg">
+  <TabItem label="pnpm">
+    ```sh
+    pnpm add @pq402/client @pq402/scheme-qorechain @pq402/core
+    ```
+  </TabItem>
+  <TabItem label="npm">
+    ```sh
+    npm install @pq402/client @pq402/scheme-qorechain @pq402/core
+    ```
+  </TabItem>
+  <TabItem label="yarn">
+    ```sh
+    yarn add @pq402/client @pq402/scheme-qorechain @pq402/core
+    ```
+  </TabItem>
+</Tabs>
+
+## Keys from a phrase
+
+On the testnet, derive an account's keys from its phrase with QoreChain's SDK and QoreSeal:
+
+<Tabs syncKey="pkg">
+  <TabItem label="pnpm">
+    ```sh
+    pnpm add @qorechain/sdk@0.14.0 @qorechain/qoreseal@0.1.0
+    ```
+  </TabItem>
+  <TabItem label="npm">
+    ```sh
+    npm install @qorechain/sdk@0.14.0 @qorechain/qoreseal@0.1.0
+    ```
+  </TabItem>
+  <TabItem label="yarn">
+    ```sh
+    yarn add @qorechain/sdk@0.14.0 @qorechain/qoreseal@0.1.0
+    ```
+  </TabItem>
+</Tabs>
+
+The guides use a small helper for this, [`account.ts`](/guides/register-keys/#the-account-helper).
+
+## Running TypeScript
+
+The samples are TypeScript with top-level `await`. Run them with [tsx](https://tsx.is/): `npx tsx file.ts`. Your
+`package.json` needs `"type": "module"`.

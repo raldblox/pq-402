@@ -1,0 +1,73 @@
+---
+// One paid, sealed call: client, server (gateway), QoreChain. Colors follow the theme.
+const lanes = [
+  { x: 90, label: "Client (payer)" },
+  { x: 360, label: "Server (gateway)" },
+  { x: 630, label: "QoreChain testnet" },
+];
+const arrows: { from: number; to: number; y: number; text: string; dashed?: boolean }[] = [
+  { from: 0, to: 1, y: 92, text: "1. request without body (probe)" },
+  { from: 1, to: 0, y: 128, text: "2. 402 Payment Required: price, payee", dashed: true },
+  { from: 0, to: 2, y: 164, text: "3. read the server's ML-KEM-1024 key" },
+  { from: 0, to: 1, y: 200, text: "4. sealed request + ML-DSA-87 payment" },
+  { from: 1, to: 2, y: 236, text: "5. check payer's key; read its ML-KEM key" },
+  { from: 1, to: 2, y: 296, text: "7. settle (relayer pays gas)" },
+  { from: 1, to: 0, y: 332, text: "8. sealed answer + signed receipt", dashed: true },
+  { from: 0, to: 2, y: 368, text: "9. check receipt against server's key" },
+];
+---
+
+<figure class="diagram">
+  <svg viewBox="0 0 720 420" role="img" aria-labelledby="flow-title flow-desc">
+    <title id="flow-title">One paid, sealed call</title>
+    <desc id="flow-desc">
+      The client probes and receives a 402 price; reads the server's sealing key from the chain; sends a sealed request
+      with an ML-DSA-87 payment. The server checks the payer's key on chain, runs the handler, seals the answer to the
+      payer, settles on chain, and returns the sealed answer with a signed receipt, which the client checks against the
+      server's key on chain before opening it.
+    </desc>
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="currentColor"></path>
+      </marker>
+    </defs>
+    {
+      lanes.map((l) => (
+        <g>
+          <rect x={l.x - 78} y="16" width="156" height="36" rx="8" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" />
+          <text x={l.x} y="39" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">
+            {l.label}
+          </text>
+          <line x1={l.x} y1="52" x2={l.x} y2="404" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="4 4" />
+        </g>
+      ))
+    }
+    <rect x="300" y="252" width="120" height="30" rx="6" fill="var(--sl-color-accent)" />
+    <text x="360" y="272" text-anchor="middle" font-size="12" fill="var(--sl-color-black)">6. open, run, seal</text>
+    {
+      arrows.map((a) => {
+        const x1 = lanes[a.from]!.x;
+        const x2 = lanes[a.to]!.x;
+        const dir = x2 > x1 ? 1 : -1;
+        return (
+          <g>
+            <line
+              x1={x1 + dir * 4}
+              y1={a.y}
+              x2={x2 - dir * 4}
+              y2={a.y}
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-dasharray={a.dashed ? "6 4" : undefined}
+              marker-end="url(#arrow)"
+            />
+            <text x={(x1 + x2) / 2} y={a.y - 6} text-anchor="middle" font-size="12" fill="currentColor">
+              {a.text}
+            </text>
+          </g>
+        );
+      })
+    }
+  </svg>
+  <figcaption>One paid, sealed call. Dashed arrows are responses.</figcaption>
+</figure>

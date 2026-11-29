@@ -1,0 +1,90 @@
+---
+// The recorded testnet run (site/run.json, written by `pnpm demo`) as a timeline.
+import run from "../../../site/run.json";
+
+type Detail = Record<string, unknown>;
+interface Step {
+  title: string;
+  detail: Detail;
+}
+interface Tx {
+  what: string;
+  hash: string;
+  lane: "evm" | "native";
+}
+
+const steps = run.steps as Step[];
+const transactions = run.transactions as Tx[];
+const evmTx = (h: string) => `https://explore.qore.network/tx/${h}`;
+const nativeTx = (h: string) => `https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/${h}`;
+
+/** One readable line per value; long hex is shortened, objects become "key: value" lines. */
+function lines(value: unknown, depth = 0): string[] {
+  if (value === null || value === undefined) return ["-"];
+  if (typeof value === "string") {
+    return [/^0x[0-9a-fA-F]{80,}$/.test(value) ? `${value.slice(0, 18)}…${value.slice(-8)}` : value];
+  }
+  if (typeof value !== "object") return [String(value)];
+  if (Array.isArray(value)) return value.flatMap((v) => lines(v, depth + 1));
+  if (depth > 1) return [JSON.stringify(value)];
+  return Object.entries(value as Detail).flatMap(([k, v]) => {
+    const inner = lines(v, depth + 1);
+    return inner.length === 1 ? [`${k}: ${inner[0]}`] : [`${k}:`, ...inner.map((l) => `  ${l}`)];
+  });
+}
+
+const recorded = run.recordedAt.replace("T", " ").slice(0, 16) + " UTC";
+---
+
+<p>
+  Recorded {recorded} on {run.network}. Escrow <code>{run.escrow}</code>, agent-budget vault <code>{run.vault}</code>.
+</p>
+
+<h2 id="transactions">Transactions</h2>
+<ol class="timeline">
+  {
+    transactions.map((t) => (
+      <li>
+        <div>{t.what}</div>
+        <div class="hash">
+          <a href={t.lane === "evm" ? evmTx(t.hash) : nativeTx(t.hash)} rel="noopener">
+            {t.hash}
+          </a>{" "}
+          <span class="when">({t.lane === "evm" ? "EVM, explorer" : "native, REST"})</span>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<h2 id="steps">Step by step</h2>
+<ol class="timeline">
+  {
+    steps.map((s) => (
+      <li>
+        <strong>{s.title}</strong>
+        <dl>
+          {Object.entries(s.detail).map(([k, v]) => (
+            <>
+              <dt class="when">{k}</dt>
+              <dd class="hash">
+                {k === "transaction" && typeof v === "string" ? (
+                  <a href={evmTx(v)} rel="noopener">
+                    {v}
+                  </a>
+                ) : (
+                  lines(v).map((l) => <div>{l}</div>)
+                )}
+              </dd>
+            </>
+          ))}
+        </dl>
+      </li>
+    ))
+  }
+</ol>
+
+<details>
+  <summary>Raw transcript (run.json)</summary>
+  <pre><code>{JSON.stringify(run, null, 2)}</code></pre>
+</details>

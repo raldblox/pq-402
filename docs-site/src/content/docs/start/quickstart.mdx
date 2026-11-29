@@ -1,0 +1,83 @@
+---
+title: Quickstart, local
+description: A paid, sealed API call on your machine in under five minutes, against an in-memory chain. No network, no funds.
+---
+
+import { Code, Steps, Tabs, TabItem } from "@astrojs/starlight/components";
+import quickstart from "../../../../examples/quickstart.ts?raw";
+
+You run a server that charges 0.002 fUSD for `POST /answer` and a client that pays it, in one file. An in-memory chain
+stands in for QoreChain: it holds both key registries and an escrow, and it checks every signature with real
+ML-DSA-87. Sealing uses real ML-KEM-1024. Nothing touches a network. CI runs this exact file on every push.
+
+<Steps>
+
+1. Make a project and install the packages:
+
+   <Tabs syncKey="pkg">
+     <TabItem label="pnpm">
+       ```sh
+       mkdir pq402-quickstart && cd pq402-quickstart
+       pnpm init && pnpm pkg set type=module
+       pnpm add @pq402/client @pq402/server @pq402/scheme-qorechain @pq402/core @x402/core@2.31.0
+       pnpm add -D tsx
+       ```
+     </TabItem>
+     <TabItem label="npm">
+       ```sh
+       mkdir pq402-quickstart && cd pq402-quickstart
+       npm init -y && npm pkg set type=module
+       npm install @pq402/client @pq402/server @pq402/scheme-qorechain @pq402/core @x402/core@2.31.0
+       npm install -D tsx
+       ```
+     </TabItem>
+     <TabItem label="yarn">
+       ```sh
+       mkdir pq402-quickstart && cd pq402-quickstart
+       yarn init -y && npm pkg set type=module
+       yarn add @pq402/client @pq402/server @pq402/scheme-qorechain @pq402/core @x402/core@2.31.0
+       yarn add -D tsx
+       ```
+     </TabItem>
+   </Tabs>
+
+2. Save this as `quickstart.ts`:
+
+   <Code code={quickstart} lang="ts" title="quickstart.ts" />
+
+3. Run it:
+
+   ```sh
+   npx tsx quickstart.ts
+   ```
+
+   You see:
+
+   ```txt
+   without payment: 402 Payment Required
+   with payment: 200 You asked: What is 6 x 7? The answer is 42.
+   paid 2000 units with pq-erc20
+   request sealed: true
+   receipt signed by 0x00000000000000000000000000000000000000a1
+   escrow balance left: 998000
+   ```
+
+</Steps>
+
+## What happened
+
+1. A plain `fetch` got `402 Payment Required`, with the price in the `PAYMENT-REQUIRED` header.
+2. `createPq402Fetch` sent a body-less probe first, so the question never crossed the wire in plain text. It read the
+   price, sealed the question to the server's ML-KEM-1024 key, signed a payment of 2,000 units (0.002 fUSD) with the
+   client's ML-DSA-87 key, and sent both.
+3. `PaymentGate` checked the signature against the client's registered key, opened the question, ran your handler,
+   sealed the answer to the client's ML-KEM-1024 key, settled the payment and signed a receipt.
+4. The client checked the receipt against the server's registered key, then opened the answer.
+
+The escrow went from 1,000,000 to 998,000 units: one call at 2,000.
+
+## Next
+
+- Run the same flow on the real chain: [testnet quickstart](/start/testnet/).
+- Put the gate in front of your own app: [charge for a route](/guides/charge-for-a-route/).
+- See what each step puts on the wire: [wire format](/concepts/wire-format/).
