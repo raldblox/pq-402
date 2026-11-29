@@ -54,7 +54,7 @@ Test files: `E` = `contracts/test/Escrow.t.sol`, `F` = `EscrowFuzz.t.sol`,
 | Classical-key thief drains the escrow | withdrawals need an ML-DSA-87 signature, wait a delay and pay only the payer | E |
 | Payer withdraws between verification and settlement | settlement draws on the full balance during the delay | E |
 | Classical-key thief controls the relayer | it can only submit what payers signed, to the payees they named; its window is scoped | by construction |
-| Stolen agent key with `pq-perennial` | a spend pays only from the buffer; the principal is not reachable by `spend` | Perennial's own tests, not this repository |
+| Stolen agent key with `pq-perennial` | a spend is capped by the position's budget for the current interval; with budget mode off it pays only from the buffer, and with budget mode on it can draw on principal, still within that cap, until the owner closes | Perennial's own tests, not this repository; the principal-draw spend on 23 November (`docs/qorechain-notes.md`) |
 | Fee-on-transfer token under-delivers a deposit | balance difference checked; such deposits revert | E |
 | Re-entrancy through the token | checks-effects-interactions and a reentrancy guard | by construction; no re-entrant token test |
 | Pay more than the client allows | client refuses before signing | rt |
