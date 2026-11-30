@@ -2,6 +2,8 @@
 
 ![PQ-402: pay for an API call with a post-quantum signature; get an answer only you can read](assets/cover.png)
 
+**Demo video (1:52): <https://youtu.be/U4E7RgemiEs>**: a local run, a testnet settlement and a refused replay.
+
 **Pay for an API call with a post-quantum signature; get an answer only you
 can read.**
 
